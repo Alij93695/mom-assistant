@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Note Taker & M.O.M. Creator</title>
+    <!-- Google Fonts for modern typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for UI Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Microsoft Teams JS SDK (used if loaded in Teams) -->
+    <script src="https://res.cdn.office.net/teams-js/2.22.0/js/MicrosoftTeams.min.js"></script>
+    <!-- Custom Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="teams-dark-theme">
+    <div class="app-container">
+        <!-- MS Teams-style Sidebar Navigation -->
+        <nav class="teams-sidebar" aria-label="Main Navigation">
+            <div class="sidebar-logo">
+                <div class="logo-icon"><i class="fa-solid fa-microphone-lines"></i></div>
+            </div>
+            <ul class="nav-list">
+                <li class="nav-item active" id="nav-dashboard" onclick="switchTab('dashboard')">
+                    <button aria-label="Dashboard">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Dashboard</span>
+                    </button>
+                </li>
+                <li class="nav-item" id="nav-editor" onclick="switchTab('editor')">
+                    <button aria-label="Live Note-Taker">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        <span>Live Notes</span>
+                    </button>
+                </li>
+                <li class="nav-item" id="nav-mom" onclick="switchTab('mom')">
+                    <button aria-label="M.O.M. Hub">
+                        <i class="fa-solid fa-clipboard-list"></i>
+                        <span>M.O.M. Hub</span>
+                    </button>
+                </li>
+                <li class="nav-item" id="nav-settings" onclick="switchTab('settings')">
+                    <button aria-label="Settings">
+                        <i class="fa-solid fa-gear"></i>
+                        <span>Settings</span>
+                    </button>
+                </li>
+            </ul>
+            <div class="sidebar-user">
+                <div class="user-avatar" id="user-avatar">AI</div>
+            </div>
+        </nav>
+
+        <!-- Main Window Area -->
+        <main class="main-content">
+            <!-- Teams-style Header -->
+            <header class="teams-header">
+                <div class="header-left">
+                    <span class="teams-brand">Microsoft Teams</span>
+                    <span class="app-separator">/</span>
+                    <h1 class="current-view-title" id="view-title">Dashboard</h1>
+                </div>
+                <div class="header-center">
+                    <div class="teams-search">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" placeholder="Search meetings, action items..." id="search-input" onkeyup="searchMeetings()">
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button id="theme-toggle-btn" class="header-btn" title="Toggle Light/Dark Theme" onclick="toggleTheme()">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                    <span class="teams-status-indicator"></span>
+                    <span id="teams-username" class="user-name">Guest User</span>
+                </div>
+            </header>
+
+            <!-- Views Wrapper -->
+            <div class="view-viewport">
+
+                <!-- 1. DASHBOARD VIEW -->
+                <section id="view-dashboard" class="tab-view active">
+                    <div class="dashboard-grid">
+                        <div class="welcome-banner glass-card">
+                            <div class="banner-text">
+                                <h2>Welcome back to AI Notes</h2>
+                                <p>Record meetings, write live bullet points, and let AI build formatted Minutes of Meetings (M.O.M.) in seconds.</p>
+                                <button class="btn-primary" onclick="switchTab('editor')"><i class="fa-solid fa-plus"></i> New Note Session</button>
+                            </div>
+                            <div class="banner-illustration">
+                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                            </div>
+                        </div>
+
+                        <div class="stats-row">
+                            <div class="stat-card glass-card">
+                                <div class="stat-icon purple"><i class="fa-solid fa-video"></i></div>
+                                <div class="stat-info">
+                                    <span class="stat-label">Total Meetings</span>
+                                    <span class="stat-val" id="stat-meetings-count">4</span>
+                                </div>
+                            </div>
+                            <div class="stat-card glass-card">
+                                <div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div>
+                                <div class="stat-info">
+                                    <span class="stat-label">Action Items</span>
+                                    <span class="stat-val" id="stat-actions-count">12</span>
+                                </div>
+                            </div>
+                            <div class="stat-card glass-card">
+                                <div class="stat-icon blue"><i class="fa-solid fa-hourglass-half"></i></div>
+                                <div class="stat-info">
+                                    <span class="stat-label">Hours Saved</span>
+                                    <span class="stat-val">8.5h</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Left Panel: Recent Meetings -->
+                        <div class="recent-meetings-card glass-card">
+                            <div class="card-header">
+                                <h3>Recent Meetings</h3>
+                            </div>
+                            <div class="meetings-list" id="meetings-list-container">
+                                <!-- Populated dynamically by app.js -->
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Global Action Items -->
+                        <div class="global-actions-card glass-card">
+                            <div class="card-header">
+                                <h3>Pending Action Items</h3>
+                            </div>
+                            <div class="action-items-list" id="global-action-items-container">
+                                <!-- Populated dynamically by app.js -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 2. LIVE EDITOR VIEW -->
+                <section id="view-editor" class="tab-view">
+                    <div class="editor-grid">
+                        <div class="editor-left glass-card">
+                            <div class="editor-header-bar">
+                                <input type="text" class="meeting-title-input" id="meeting-title" value="Project Sync & Alignment" placeholder="Enter meeting title...">
+                                <div class="meeting-meta-inputs">
+                                    <span class="meta-field"><i class="fa-regular fa-calendar"></i> <input type="date" id="meeting-date"></span>
+                                    <span class="meta-field"><i class="fa-regular fa-user"></i> <input type="text" id="meeting-attendees" placeholder="Attendees (comma separated)" value="Sarah Connor, John Doe, Alex Smith"></span>
+                                </div>
+                            </div>
+
+                            <div class="notes-workspace-container">
+                                <div class="toolbar">
+                                    <button class="toolbar-btn" onclick="insertNoteFormat('- ')" title="Bullet Point"><i class="fa-solid fa-list-ul"></i></button>
+                                    <button class="toolbar-btn" onclick="insertNoteFormat('# ')" title="Heading"><i class="fa-solid fa-heading"></i></button>
+                                    <button class="toolbar-btn" onclick="insertNoteFormat('**')" title="Bold"><i class="fa-solid fa-bold"></i></button>
+                                    <button class="toolbar-btn" onclick="clearNotes()" title="Clear All"><i class="fa-solid fa-trash-can"></i></button>
+                                    
+                                    <div class="dictation-control">
+                                        <button id="dictation-btn" class="btn-dictate" onclick="toggleDictation()">
+                                            <i class="fa-solid fa-microphone"></i> <span id="dictation-status">Start Dictation</span>
+                                        </button>
+                                    </div>
+                                </div>
+                                <textarea id="live-notes-area" class="notes-textarea" placeholder="Start typing your live notes, action items, or remarks here... Or use Voice Dictation to speak your notes live.
+
+Tips for great AI M.O.M.:
+- Mark actions like: 'Action: John to deploy build by Friday'
+- Mark decisions like: 'Decision: Approved UI roadmap v2'
+- List discussion topics directly."></textarea>
+                            </div>
+
+                            <div class="editor-footer">
+                                <span class="char-count" id="notes-char-count">0 characters</span>
+                                <button class="btn-primary btn-generate" onclick="generateMOM()"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate AI M.O.M.</button>
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Live Voice Feed & Prompt Tips -->
+                        <div class="editor-right glass-card">
+                            <div class="editor-info-tabs">
+                                <button class="info-tab-btn active" id="tab-dictation-feed" onclick="toggleRightPanelTab('dictation-feed')">Voice Transcript</button>
+                                <button class="info-tab-btn" id="tab-templates" onclick="toggleRightPanelTab('templates')">Sample Meetings</button>
+                            </div>
+                            
+                            <div class="right-panel-content">
+                                <div id="panel-dictation-feed" class="panel-section active">
+                                    <div class="dictation-feed-header">
+                                        <span class="live-indicator"><span class="pulse-dot"></span> Listening Feed</span>
+                                        <button class="btn-subtle" onclick="clearTranscriptFeed()">Clear</button>
+                                    </div>
+                                    <div class="transcript-feed-box" id="transcript-feed-box">
+                                        <p class="placeholder-text">Click "Start Dictation" and speak. Your voice transcription will appear here in real-time and automatically insert into your notes.</p>
+                                    </div>
+                                </div>
+                                
+                                <div id="panel-templates" class="panel-section">
+                                    <p class="section-desc">Quickly populate the editor with a pre-written meeting transcript/notes to test the AI engine:</p>
+                                    <div class="template-buttons">
+                                        <button class="template-card" onclick="loadSampleMeeting('standup')">
+                                            <h4>Daily Scrum Standup</h4>
+                                            <p>Updates on backlog items, blocker details, and deployment schedule.</p>
+                                        </button>
+                                        <button class="template-card" onclick="loadSampleMeeting('roadmap')">
+                                            <h4>Q3 Product Roadmap</h4>
+                                            <p>Strategic discussion on UI redesign, search optimization, and resource allocations.</p>
+                                        </button>
+                                        <button class="template-card" onclick="loadSampleMeeting('feedback')">
+                                            <h4>Client Design Review</h4>
+                                            <p>Feedback session detailing requests for styling revisions and performance metrics.</p>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 3. M.O.M. HUB / OUTPUT VIEW -->
+                <section id="view-mom" class="tab-view">
+                    <!-- Loading View Overlay -->
+                    <div id="mom-loader" class="mom-loader-overlay hidden">
+                        <div class="loader-content">
+                            <div class="spinner"></div>
+                            <h3>AI is synthesizing meeting notes...</h3>
+                            <p>Analyzing key decisions, extracting action items, and constructing the Minutes of Meeting.</p>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar-fill" id="mom-progress-fill"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mom-grid" id="mom-main-grid">
+                        <!-- Left Panel: Formatted Preview (Rich UI) -->
+                        <div class="mom-preview-panel glass-card">
+                            <div class="mom-preview-header">
+                                <div class="mom-title-block">
+                                    <span class="mom-badge">AI Generated M.O.M.</span>
+                                    <h2 id="preview-meeting-title">Meeting Title</h2>
+                                    <div class="mom-meta-row">
+                                        <span><i class="fa-regular fa-calendar"></i> <span id="preview-meeting-date">June 1, 2026</span></span>
+                                        <span><i class="fa-regular fa-user"></i> Attendees: <span id="preview-meeting-attendees">Sarah, John, Alex</span></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mom-preview-content" id="mom-formatted-view">
+                                <!-- Dynamic rich output goes here -->
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Copy & Export Controls -->
+                        <div class="mom-actions-panel glass-card">
+                            <h3>Copy & Export</h3>
+                            <p class="section-desc">Select how you want to copy the meeting summary and Minutes of Meeting to paste it in Teams, Wiki, or email.</p>
+                            
+                            <div class="export-actions">
+                                <button class="export-btn" onclick="copyToClipboard('markdown')">
+                                    <div class="export-btn-icon"><i class="fa-brands fa-markdown"></i></div>
+                                    <div class="export-btn-text">
+                                        <span>Copy Markdown</span>
+                                        <small>Perfect for GitHub, Wikis, or Notepad</small>
+                                    </div>
+                                </button>
+                                <button class="export-btn" onclick="copyToClipboard('text')">
+                                    <div class="export-btn-icon"><i class="fa-solid fa-file-lines"></i></div>
+                                    <div class="export-btn-text">
+                                        <span>Copy Plain Text</span>
+                                        <small>Simple formatting for standard notes</small>
+                                    </div>
+                                </button>
+                                <button class="export-btn" onclick="copyToClipboard('teams')">
+                                    <div class="export-btn-icon"><i class="fa-brands fa-microsoft"></i></div>
+                                    <div class="export-btn-text">
+                                        <span>Copy Teams Chat Format</span>
+                                        <small>Formatted with emojis and clean lists</small>
+                                    </div>
+                                </button>
+                            </div>
+
+                            <div class="toast-feedback" id="copy-toast">
+                                <i class="fa-solid fa-circle-check"></i> Copied to clipboard!
+                            </div>
+
+                            <div class="mom-raw-markdown-wrapper">
+                                <div class="raw-header">
+                                    <span>Raw Markdown Text</span>
+                                    <button class="btn-subtle" onclick="copyToClipboard('markdown')"><i class="fa-regular fa-copy"></i> Copy</button>
+                                </div>
+                                <textarea id="mom-raw-markdown" class="raw-markdown-textarea" readonly></textarea>
+                            </div>
+                            
+                            <div class="save-controls">
+                                <button class="btn-primary btn-full-width" onclick="saveMeetingToHistory()"><i class="fa-regular fa-floppy-disk"></i> Save to Meeting History</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 4. SETTINGS VIEW -->
+                <section id="view-settings" class="tab-view">
+                    <div class="settings-container glass-card">
+                        <h2>Application Settings</h2>
+                        <p class="section-desc">Configure the AI note-taking engine and Teams integration details.</p>
+
+                        <hr class="settings-divider">
+
+                        <!-- Gemini AI Configuration -->
+                        <div class="settings-section">
+                            <h3><i class="fa-solid fa-wand-magic-sparkles"></i> Gemini AI Configuration</h3>
+                            <p class="settings-subtext">By default, the application runs on a local, smart rule-based AI summarization engine. Enter a Gemini API key below to enable full LLM generation.</p>
+                            
+                            <div class="form-group">
+                                <label for="api-key-input">Gemini API Key</label>
+                                <div class="api-key-input-wrapper">
+                                    <input type="password" id="api-key-input" placeholder="AIzaSy..." autocomplete="off">
+                                    <button class="btn-subtle" id="api-key-toggle" onclick="toggleApiKeyVisibility()"><i class="fa-solid fa-eye"></i></button>
+                                </div>
+                                <span class="input-help">Get your API key from the Google AI Studio console. The key is stored locally in your browser cache.</span>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="ai-prompt-input">M.O.M. Focus Prompt</label>
+                                <textarea id="ai-prompt-input" placeholder="Configure custom instructions for the AI generator... (e.g. Focus heavily on due dates, or format items with user initials).">Generate a complete and professional Minutes of Meeting (M.O.M) from the following live notes. Include an Executive Summary (3-4 sentences), a table of Action Items (with columns for Task, Assignee, Due Date, and Priority), and a bulleted list of Key Decisions. Organize other findings under logical discussion headings.</textarea>
+                            </div>
+                        </div>
+
+                        <hr class="settings-divider">
+
+                        <!-- User Profile Settings -->
+                        <div class="settings-section">
+                            <h3><i class="fa-solid fa-user-gear"></i> User Profile & Styling</h3>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label for="username-input">User Name</label>
+                                    <input type="text" id="username-input" value="Alex Smith" oninput="updateProfileName(this.value)">
+                                </div>
+                                <div class="form-group">
+                                    <label for="default-attendees-input">Default Meeting Attendees</label>
+                                    <input type="text" id="default-attendees-input" value="Sarah Connor, John Doe, Alex Smith">
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="settings-divider">
+
+                        <!-- Teams Manifest Sideload Details -->
+                        <div class="settings-section">
+                            <h3><i class="fa-brands fa-microsoft"></i> MS Teams Extension Settings</h3>
+                            <p class="settings-subtext">This app can be sideloaded as a custom tab in MS Teams. Download the ready-to-use manifest to package your extension.</p>
+                            
+                            <div class="manifest-download-box">
+                                <div class="manifest-info">
+                                    <strong>Teams App Sideload Package</strong>
+                                    <span>Download `manifest.json` and follow the guidelines to upload directly into Teams.</span>
+                                </div>
+                                <button class="btn-secondary" onclick="downloadManifest()"><i class="fa-solid fa-download"></i> Download manifest.json</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Custom Script -->
+    <script src="app.js"></script>
+</body>
+</html>

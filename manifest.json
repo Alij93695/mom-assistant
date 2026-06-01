@@ -1,0 +1,40 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.15/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.15",
+  "version": "1.0.0",
+  "id": "c88f114e-6e21-4f92-9cb7-740b2a3fa41f",
+  "packageName": "com.teams.notes.mom",
+  "developer": {
+    "name": "Alij93695",
+    "websiteUrl": "https://github.com/Alij93695",
+    "privacyUrl": "https://alij93695.github.io/mom-assistant/privacy.html",
+    "termsOfUseUrl": "https://alij93695.github.io/mom-assistant/terms.html"
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "accentColor": "#5B5FC7",
+  "name": {
+    "short": "M.O.M. Assistant",
+    "full": "M.O.M. Assistant AI"
+  },
+  "description": {
+    "short": "Live note-taking, voice dictation, and instant AI M.O.M. creation.",
+    "full": "Add a dedicated personal tab in MS Teams to capture meetings via voice dictation or active live typing, automatically summarize content with AI, outline key decisions, draft Action Items, and copy results directly."
+  },
+  "staticTabs": [
+    {
+      "entityId": "aiNotesTab",
+      "name": "AI M.O.M. Notes",
+      "contentUrl": "https://alij93695.github.io/mom-assistant/index.html",
+      "websiteUrl": "https://alij93695.github.io/mom-assistant/index.html",
+      "scopes": [
+        "personal"
+      ]
+    }
+  ],
+  "validDomains": [
+    "alij93695.github.io"
+  ]
+}
