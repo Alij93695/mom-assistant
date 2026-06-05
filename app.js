@@ -52,7 +52,11 @@ if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
 
     recognition.onerror = (event) => {
         console.error('Speech Recognition Error:', event.error);
-        stopDictationState();
+        if (event.error === 'not-allowed' || event.error === 'audio-capture') {
+            stopDictationState();
+            alert("Microphone access denied or not found. Please allow microphone permissions in your browser.");
+        }
+        // We ignore 'no-speech' so that onend can restart it seamlessly.
     };
 
     recognition.onend = () => {
